@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EmpreendeSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c0:#060b1a;--c1:#0d1a35;--c2:#1a2a4a;--gold:#ffd700;--green:#00ff88;--red:#ff4444;--blue:#4fb3ff;--purple:#b44fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--c0);color:#fff;font-family:'Inter',sans-serif}
+#bg{position:fixed;inset:0;z-index:0}
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column}
+
+/* SCREENS */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;transition:opacity .4s,transform .4s;pointer-events:none;opacity:0;transform:scale(.97)}
+.screen.active{opacity:1;transform:scale(1);pointer-events:all}
+
+/* GLASS */
+.glass{background:rgba(13,26,53,.72);backdrop-filter:blur(14px);border:1px solid rgba(79,179,255,.18);border-radius:14px}
+
+/* INTRO */
+#s-intro{gap:16px}
+.logo{font-family:'Orbitron',sans-serif;font-size:clamp(28px,6vw,64px);font-weight:900;background:linear-gradient(135deg,var(--gold),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;filter:drop-shadow(0 0 24px rgba(255,215,0,.5));animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 16px rgba(255,215,0,.4))}50%{filter:drop-shadow(0 0 32px rgba(255,215,0,.8))}}
+.logo-sub{color:rgba(255,255,255,.65);font-size:14px;text-align:center;letter-spacing:2px;text-transform:uppercase;margin-top:-8px}
+.btn{font-family:'Orbitron',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;padding:14px 36px;border-radius:40px;border:none;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.btn-primary{background:linear-gradient(135deg,var(--gold),#ff9500);color:#060b1a;box-shadow:0 0 24px rgba(255,215,0,.4)}
+.btn-primary:hover{transform:scale(1.05);box-shadow:0 0 36px rgba(255,215,0,.6)}
+.btn-secondary{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.18)}
+.btn-secondary:hover{background:rgba(255,255,255,.14);transform:scale(1.03)}
+.bncc-badge{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);border-radius:8px;padding:8px 16px;font-size:11px;color:var(--green);letter-spacing:1px;text-align:center}
+
+/* SELECT */
+#s-select{gap:20px;max-width:960px;width:100%}
+.select-title{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;color:var(--gold);text-align:center}
+.biz-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+@media(min-width:600px){.biz-grid{grid-template-columns:repeat(4,1fr)}}
+.biz-card{padding:18px 12px;border-radius:14px;cursor:pointer;text-align:center;transition:.25s;border:2px solid transparent;background:rgba(13,26,53,.8)}
+.biz-card:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(255,255,255,.3)}
+.biz-card.selected{border-color:var(--gold);background:rgba(255,215,0,.1)}
+.biz-icon{font-size:36px;margin-bottom:8px;line-height:1}
+.biz-name{font-weight:700;font-size:13px;margin-bottom:3px}
+.biz-region{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:1px}
+.biz-stats{margin-top:10px;display:flex;flex-direction:column;gap:3px}
+.biz-stat-row{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.65)}
+.biz-stat-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:1px}
+.biz-stat-fill{height:100%;border-radius:2px;transition:.4s}
+
+/* GAME */
+#s-game{justify-content:flex-start;padding:0;gap:0;max-width:100%}
+#stats-bar{display:flex;gap:8px;padding:8px 12px;width:100%}
+.stat-box{flex:1;padding:8px 10px;border-radius:10px;min-width:0}
+.stat-label{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.stat-value{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;line-height:1;margin-bottom:5px}
+.stat-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.stat-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+#game-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:12px;position:relative;min-height:0}
+#month-badge{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;padding:5px 16px;border-radius:20px;border:1px solid rgba(255,215,0,.3);color:var(--gold);letter-spacing:1.5px;text-align:center}
+#card-zone{display:flex;gap:16px;align-items:flex-start;justify-content:center;width:100%;max-width:700px;flex-wrap:wrap}
+.dec-card{width:min(260px,42vw);border-radius:16px;overflow:hidden;cursor:pointer;transition:.25s;position:relative;transform-style:preserve-3d;animation:cardIn .4s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dec-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.dec-head{padding:12px 14px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.dec-icon{font-size:20px}
+.dec-desc{padding:10px 14px;font-size:11.5px;color:rgba(255,255,255,.8);line-height:1.5;border-top:1px solid rgba(255,255,255,.08)}
+.dec-options{display:flex;flex-direction:column;gap:0}
+.dec-opt{padding:9px 14px;font-size:11px;cursor:pointer;transition:.18s;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dec-opt:hover{background:rgba(255,255,255,.1)}
+.dec-opt-text{font-weight:600;flex:1}
+.dec-opt-fx{font-size:9px;color:rgba(255,255,255,.5);white-space:nowrap}
+.dec-bncc{padding:6px 14px;font-size:9px;color:rgba(0,255,136,.6);border-top:1px solid rgba(255,255,255,.06);letter-spacing:.5px}
+
+/* Event overlay */
+#event-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;opacity:0;pointer-events:none;transition:.3s}
+#event-overlay.show{opacity:1;pointer-events:all}
+.event-card{max-width:380px;width:90%;padding:24px 28px;border-radius:18px;text-align:center;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.7) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.event-ic{font-size:48px;margin-bottom:12px}
+.event-type{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;opacity:.7}
+.event-title{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px}
+.event-desc{font-size:13px;color:rgba(255,255,255,.75);line-height:1.5;margin-bottom:14px}
+.event-fx{font-size:12px;font-weight:600;padding:8px 16px;border-radius:8px;margin-bottom:16px}
+
+/* Log */
+#log-bar{padding:6px 12px;display:flex;gap:8px;overflow-x:auto;width:100%;align-items:center;min-height:36px}
+.log-item{font-size:11px;white-space:nowrap;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);flex-shrink:0;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESULT */
+#s-result{gap:20px;max-width:800px;width:100%;overflow-y:auto;padding:20px 16px}
+.result-title{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;text-align:center}
+.result-score{font-family:'Orbitron',sans-serif;font-size:48px;font-weight:900;color:var(--gold);text-align:center;animation:scoreIn 1s cubic-bezier(.34,1.56,.64,1)}
+@keyframes scoreIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
+.result-stat{padding:14px;border-radius:12px;text-align:center}
+.result-stat-val{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px}
+.result-stat-lbl{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.badge{padding:6px 12px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid;animation:badgeIn .5s ease both}
+@keyframes badgeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* PARTICLES */
+.particle{position:fixed;pointer-events:none;font-size:14px;z-index:100;animation:particleUp 1.2s ease-out forwards}
+@keyframes particleUp{0%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}100%{opacity:0;transform:translateY(-120px) scale(.3) rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+
+<!-- INTRO -->
+<div class="screen active" id="s-intro">
+  <div class="logo">EmpreendeSE</div>
+  <div class="logo-sub">Simulador do Empreendedor Sergipano</div>
+  <div class="bncc-badge">BNCC · Competências 1, 2, 4, 5, 7, 8, 9, 10</div>
+  <button class="btn btn-primary" onclick="showSelect()">▶ COMEÇAR JOGO</button>
+</div>
+
+<!-- SELECT -->
+<div class="screen" id="s-select">
+  <div class="select-title">Escolha seu Negócio</div>
+  <p style="font-size:12px;color:rgba(255,255,255,.5);text-align:center;margin-top:-8px">Cada tipo tem habilidades únicas e diferentes pontos de partida</p>
+  <div class="biz-grid" id="biz-grid"></div>
+  <button class="btn btn-primary" id="btn-start" style="opacity:.4;cursor:not-allowed" onclick="startGame()">▶ INICIAR</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="s-game">
+  <div id="stats-bar" class="glass">
+    <div class="stat-box" id="sb-cap"></div>
+    <div class="stat-box" id="sb-rep"></div>
+    <div class="stat-box" id="sb-eq"></div>
+    <div class="stat-box" id="sb-inn"></div>
+  </div>
+  <div id="game-body">
+    <div id="month-badge">MÊS 1 / 12</div>
+    <div id="card-zone"></div>
+    <div id="event-overlay">
+      <div class="event-card glass" id="ev-card">
+        <div class="event-ic" id="ev-ic"></div>
+        <div class="event-type" id="ev-type"></div>
+        <div class="event-title" id="ev-title"></div>
+        <div class="event-desc" id="ev-desc"></div>
+        <div class="event-fx glass" id="ev-fx"></div>
+        <button class="btn btn-primary" onclick="dismissEvent()">CONTINUAR →</button>
+      </div>
+    </div>
+  </div>
+  <div id="log-bar" class="glass"></div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="s-result">
+  <div class="result-title" id="res-title">🎉 Parabéns!</div>
+  <div class="result-score" id="res-score">0</div>
+  <p style="font-size:11px;color:rgba(255,255,255,.5);letter-spacing:1px;text-align:center;margin-top:-12px">PONTUAÇÃO FINAL</p>
+  <div class="result-grid" id="res-grid"></div>
+  <div class="badges" id="res-badges"></div>
+  <button class="btn btn-primary" onclick="showIntro()">↩ JOGAR NOVAMENTE</button>
+</div>
+
+</div>
+
+<script>
+/* =================== CANVAS SCENE =================== */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth, H = window.innerHeight;
+let T = 0; // time
+let particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Procedural seeds for buildings/trees
+const BSEEDS = [.1,.22,.35,.5,.62,.72,.83,.91,.44,.58].map(s=>({x:s,w:40+s*50,hFactor:0.5+s*.8,col:s}));
+const TSEEDS = [.08,.2,.31,.42,.53,.64,.74,.85,.95,.18].map(s=>({x:s,scale:0.5+s*.7}));
+
+function skyColor(progress, top) {
+  // progress 0-1 (month/12), top=true for upper sky
+  const hue = 200 + progress * 60;
+  const sat = 60 + progress * 20;
+  const light = top ? Math.max(5, 25 - progress * 20) : Math.max(5, 20 - progress * 15);
+  return `hsl(${hue},${sat}%,${light}%)`;
+}
+
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+  const prog = G.month / 12;
+  const GH = H * 0.68; // ground y
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, GH);
+  sky.addColorStop(0, skyColor(prog, true));
+  sky.addColorStop(1, skyColor(prog, false));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, GH);
+
+  // Stars (late game)
+  if (prog > 0.5) {
+    const alpha = (prog - 0.5) * 2;
+    for (let i = 0; i < 80; i++) {
+      const sx = ((i * 137.5) % W);
+      const sy = (i * 73.1) % (GH * 0.65);
+      const tw = Math.sin(T * 1.2 + i * 0.5) * 0.5 + 0.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 0.8 + tw * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha * tw * 0.7})`;
+      ctx.fill();
+    }
+  }
+
+  // Moon or sun
+  const sunX = W * (0.1 + prog * 0.75);
+  const sunY = GH * (0.15 + Math.sin(prog * Math.PI) * 0.2);
+  ctx.save();
+  if (prog < 0.5) {
+    // Sun
+    const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 32);
+    sunGrad.addColorStop(0, 'rgba(255,235,100,1)');
+    sunGrad.addColorStop(0.4, 'rgba(255,180,50,.9)');
+    sunGrad.addColorStop(1, 'rgba(255,100,0,0)');
+    ctx.fillStyle = sunGrad;
+    ctx.shadowColor = '#ffdd00'; ctx.shadowBlur = 40;
+    ctx.beginPath(); ctx.arc(sunX, sunY, 20, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Moon
+    ctx.shadowColor = '#aaccff'; ctx.shadowBlur = 30;
+    ctx.fillStyle = '#ddeeff';
+    ctx.beginPath(); ctx.arc(sunX, sunY, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = skyColor(prog, true);
+    ctx.beginPath(); ctx.arc(sunX + 8, sunY - 4, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Clouds (morning only)
+  if (prog < 0.7) {
+    const cloudAlpha = 1 - prog / 0.7;
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 263 + T * 8 * (0.5 + i * 0.3)) % (W + 160)) - 80;
+      const cy = GH * (0.12 + i * 0.08);
+      ctx.save();
+      ctx.globalAlpha = cloudAlpha * 0.35;
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#fff'; ctx.shadowBlur = 20;
+      for (let j = -1; j <= 1; j++) {
+        ctx.beginPath();
+        ctx.arc(cx + j * 25, cy + (j === 0 ? -8 : 0), 20 + Math.abs(j) * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Mountains
+  const mGrad = ctx.createLinearGradient(0, GH * 0.5, 0, GH);
+  mGrad.addColorStop(0, `hsl(220,${40+prog*20}%,${10+prog*5}%)`);
+  mGrad.addColorStop(1, `hsl(220,${35+prog*20}%,${8}%)`);
+  ctx.fillStyle = mGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, GH);
+  const mPts = [0,.12,.25,.35,.5,.63,.78,.9,1].map((x,i) => [x*W, GH - (i%2===0?H*.22:H*.16)]);
+  mPts.forEach(([x,y]) => ctx.lineTo(x, y));
+  ctx.lineTo(W, GH); ctx.closePath(); ctx.fill();
+
+  // Ground
+  const gnd = ctx.createLinearGradient(0, GH, 0, H);
+  gnd.addColorStop(0, `hsl(120,${25+G.rep*.15}%,${10+G.rep*.05}%)`);
+  gnd.addColorStop(1, `hsl(120,20%,6%)`);
+  ctx.fillStyle = gnd;
+  ctx.fillRect(0, GH, W, H - GH);
+
+  // Trees (grow with reputation)
+  const treeCount = Math.min(10, Math.floor(G.rep / 10));
+  for (let i = 0; i < treeCount; i++) {
+    const seed = TSEEDS[i];
+    const tx = seed.x * W;
+    const ts = seed.scale * (0.6 + G.rep / 200);
+    const tH = H * 0.1 * ts;
+    const ty = GH - tH * 0.1;
+    ctx.save();
+    ctx.shadowColor = `rgba(0,255,100,.4)`; ctx.shadowBlur = 8;
+    // trunk
+    ctx.fillStyle = '#3d2010';
+    ctx.fillRect(tx - 3 * ts, ty - tH * 0.4, 6 * ts, tH * 0.4);
+    // leaves
+    ctx.fillStyle = `hsl(${120+i*8},${50+G.rep*.3}%,${25+G.rep*.1}%)`;
+    ctx.beginPath(); ctx.arc(tx, ty - tH * 0.5, tH * 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Buildings (grow with capital)
+  const buildCount = Math.min(10, Math.floor(G.capital / 1500) + 2);
+  for (let i = 0; i < buildCount; i++) {
+    const s = BSEEDS[i];
+    const bx = s.x * W;
+    const bw = s.w * (W / 1000);
+    const bh = s.hFactor * H * 0.28 * Math.min(1, G.capital / (3000 + i * 1000));
+    const by = GH - bh;
+    const hue = 200 + i * 15;
+    const colA = `hsl(${hue},60%,${18 + prog * 10}%)`;
+    const colB = `hsl(${hue},70%,${8}%)`;
+    const bGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    bGrad.addColorStop(0, colA); bGrad.addColorStop(1, colB);
+    ctx.save();
+    ctx.shadowColor = `hsl(${hue},80%,50%)`; ctx.shadowBlur = G.capital > 5000 ? 12 : 4;
+    ctx.fillStyle = bGrad;
+    ctx.fillRect(bx - bw / 2, by, bw, bh);
+    // Windows
+    ctx.fillStyle = `rgba(${200+Math.sin(T+i)*55},240,255,${0.3+Math.sin(T*2+i*1.3)*.15})`;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      if ((r + c + Math.floor(T * 0.5 + i)) % 3 !== 0) {
+        ctx.fillRect(bx - bw / 2 + 5 + c * (bw / 3 - 2), by + 8 + r * (bh / 5), bw / 3 - 6, bh / 6 - 4);
+      }
+    }
+    // Antenna / rooftop detail
+    if (G.inovacao > 50) {
+      ctx.strokeStyle = `hsl(${hue},80%,60%)`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 12 - i * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Particles
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= p.decay;
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+    ctx.font = `${p.size}px serif`;
+    ctx.fillText(p.emoji, p.x, p.y);
+    ctx.restore();
+  });
+
+  T += 0.016;
+}
+
+function spawnParticles(type, x0, y0) {
+  const configs = {
+    good: {emoji:'💰', n:8, color:'#ffd700'},
+    rep:  {emoji:'⭐', n:6, color:'#fff'},
+    inn:  {emoji:'💡', n:5, color:'#00ff88'},
+    team: {emoji:'👥', n:5, color:'#4fb3ff'},
+    bad:  {emoji:'💸', n:8, color:'#ff4444'},
+  };
+  const c = configs[type] || configs.good;
+  for (let i = 0; i < c.n; i++) {
+    particles.push({emoji:c.emoji, x:x0||W/2, y:y0||H/2,
+      vx:(Math.random()-.5)*5, vy:-2-Math.random()*4,
+      life:1, decay:0.015+Math.random()*.015, size:14+Math.random()*8, color:c.color});
+  }
+}
+
+function loop() { requestAnimationFrame(loop); drawScene(); }
+loop();
+
+/* =================== GAME DATA =================== */
+const BUSINESSES = [
+  {id:'artesanato', name:'Artesanato Digital', icon:'🧵', region:'Laranjeiras', color:'#db2777',
+   desc:'Artesanato tradicional sergipano com presença digital',
+   stats:{cap:2000,rep:65,eq:2,inn:40}, bncc:'Comp. 2,4,7'},
+  {id:'agrotech', name:'AgroTech Sergipana', icon:'🌿', region:'Itabaiana', color:'#16a34a',
+   desc:'Tecnologia para o campo no coração do Agreste',
+   stats:{cap:1500,rep:45,eq:3,inn:75}, bncc:'Comp. 1,5,7'},
+  {id:'gastronomia', name:'Gastronomia Criativa', icon:'🍴', region:'Aracaju', color:'#ea580c',
+   desc:'Culinária sergipana reinventada para novos mercados',
+   stats:{cap:2500,rep:55,eq:5,inn:30}, bncc:'Comp. 2,8,9'},
+  {id:'turismo', name:'Turismo do Xingó', icon:'🏖️', region:'Canindé de SE', color:'#0891b2',
+   desc:'Experiências únicas no maior cânion do Brasil',
+   stats:{cap:3200,rep:60,eq:2,inn:55}, bncc:'Comp. 7,9,10'},
+];
+
+const CARDS = [
+  {id:1,icon:'🏪',title:'Feira de Negócios',bncc:9,desc:'Uma grande feira em Aracaju quer sua participação. Pode gerar visibilidade ou desviar foco.',
+   a:{t:'Participar',info:'Mais exposição', fx:{rep:+18,cap:-700}},
+   b:{t:'Focar produção',info:'Menos custo', fx:{inn:+10,cap:+200}}},
+  {id:2,icon:'💳',title:'Microcrédito Banese',bncc:1,desc:'O banco oferece um microcrédito especial para jovens empreendedores sergipanos.',
+   a:{t:'Aceitar crédito',info:'Capital agora', fx:{cap:+2500,inn:+5}},
+   b:{t:'Bootstrap',info:'Sem dívida', fx:{inn:+8,rep:+5}}},
+  {id:3,icon:'👔',title:'Contratar Especialista',bncc:8,desc:'Um especialista da área quer se juntar ao seu time. Custo alto, mas pode transformar o negócio.',
+   a:{t:'Contratar',info:'+Equipe', fx:{eq:+2,cap:-1200,inn:+8}},
+   b:{t:'Terceirizar',info:'Menor custo', fx:{eq:+1,cap:-400,inn:+4}}},
+  {id:4,icon:'📱',title:'Presença Digital',bncc:5,desc:'Um influenciador local quer fazer parceria para divulgar seu negócio nas redes.',
+   a:{t:'Firmar parceria',info:'Alcance maior', fx:{rep:+20,cap:-500}},
+   b:{t:'Produzir conteúdo',info:'Orgânico', fx:{rep:+10,inn:+5}}},
+  {id:5,icon:'🏫',title:'Parceria Universidade',bncc:7,desc:'A UFS quer realizar pesquisa aplicada em parceria com seu negócio.',
+   a:{t:'Aceitar parceria',info:'P&D gratuita', fx:{inn:+25,rep:+10}},
+   b:{t:'Manter foco',info:'Sem distração', fx:{cap:+500,eq:+1}}},
+  {id:6,icon:'🌍',title:'Mercado Fora de SE',bncc:4,desc:'Um comprador do Sul do Brasil quer adquirir seus produtos em escala.',
+   a:{t:'Expandir',info:'Escalar produção', fx:{cap:+2000,eq:-1,rep:+15}},
+   b:{t:'Manter local',info:'Qualidade first', fx:{rep:+8,inn:+6}}},
+  {id:7,icon:'⚡',title:'Energia Renovável',bncc:7,desc:'Uma empresa de energia solar oferece instalação com financiamento a longo prazo.',
+   a:{t:'Instalar solar',info:'Reduz custos', fx:{cap:-800,inn:+15,rep:+12}},
+   b:{t:'Adiar',info:'Sem custo agora', fx:{cap:+300}}},
+  {id:8,icon:'🎓',title:'Treinamento Equipe',bncc:9,desc:'O SEBRAE oferece um programa intensivo de capacitação para sua equipe.',
+   a:{t:'Enviar equipe',info:'Capacitação', fx:{eq:+1,inn:+12,cap:-400}},
+   b:{t:'On the job',info:'Sem interrupção', fx:{inn:+5,cap:+200}}},
+  {id:9,icon:'🏆',title:'Prêmio Sebrae',bncc:2,desc:'Seu negócio foi selecionado para concorrer ao prêmio estadual de empreendedorismo.',
+   a:{t:'Preparar candidatura',info:'Visibilidade', fx:{rep:+30,cap:-300,inn:+10}},
+   b:{t:'Focar operação',info:'Mais seguro', fx:{cap:+500}}},
+  {id:10,icon:'🤝',title:'Cooperativa Local',bncc:9,desc:'Outros empreendedores propõem formar uma cooperativa para compras e divulgação.',
+   a:{t:'Aderir',info:'Força coletiva', fx:{cap:+600,rep:+12,eq:+1}},
+   b:{t:'Seguir solo',info:'Autonomia total', fx:{inn:+8,cap:+300}}},
+  {id:11,icon:'💡',title:'Novo Produto',bncc:5,desc:'Sua pesquisa identificou uma oportunidade de lançar um novo produto no mercado sergipano.',
+   a:{t:'Lançar agora',info:'Pioneiro', fx:{inn:+20,cap:-1000,rep:+8}},
+   b:{t:'Testar primeiro',info:'Menor risco', fx:{inn:+10,cap:-300}}},
+  {id:12,icon:'📊',title:'Consultoria de Dados',bncc:1,desc:'Uma startup de analytics oferece analisar seu negócio e sugerir melhorias baseadas em dados.',
+   a:{t:'Contratar',info:'Decisões melhores', fx:{inn:+18,cap:-600,rep:+5}},
+   b:{t:'Intuição própria',info:'Sem custo', fx:{cap:+200}}},
+  {id:13,icon:'🎨',title:'Design e Marca',bncc:4,desc:'Uma agência criativa de Aracaju oferece rebranding completo do seu negócio.',
+   a:{t:'Rebranding',info:'Nova identidade', fx:{rep:+22,cap:-900}},
+   b:{t:'Manter marca',info:'Economia', fx:{cap:+400,inn:+5}}},
+  {id:14,icon:'🌱',title:'Sustentabilidade',bncc:7,desc:'Uma certificação de negócio sustentável está aberta para empresas sergipanas.',
+   a:{t:'Certificar',info:'Diferencial', fx:{rep:+25,cap:-700,inn:+10}},
+   b:{t:'Sem certificação',info:'Mais ágil', fx:{cap:+300}}},
+  {id:15,icon:'🏃',title:'Concorrente Novo',bncc:2,desc:'Um grande concorrente chegou ao mercado com preços 30% menores. Como reagir?',
+   a:{t:'Competir em preço',info:'Menor margem', fx:{cap:-500,rep:+8}},
+   b:{t:'Diferenciação',info:'Qualidade', fx:{inn:+15,rep:+15,cap:-300}}},
+  {id:16,icon:'🔧',title:'Modernizar Processo',bncc:5,desc:'Um novo software de gestão pode automatizar 40% das tarefas manuais do seu negócio.',
+   a:{t:'Implementar',info:'Eficiência', fx:{inn:+20,cap:-800,eq:+1}},
+   b:{t:'Processo manual',info:'Sem custo', fx:{cap:+200}}},
+  {id:17,icon:'📢',title:'Campanha de Marketing',bncc:4,desc:'Rádio e TV local oferecem pacote para campanha publicitária regional.',
+   a:{t:'Campanha grande',info:'Alta visibilidade', fx:{rep:+28,cap:-1200}},
+   b:{t:'Redes sociais',info:'Custo menor', fx:{rep:+12,cap:-300,inn:+5}}},
+  {id:18,icon:'🌐',title:'E-commerce',bncc:5,desc:'Criar uma loja virtual pode ampliar muito o alcance do seu negócio para todo o Brasil.',
+   a:{t:'Lançar loja virtual',info:'Escala nacional', fx:{inn:+18,cap:-600,rep:+10}},
+   b:{t:'Venda presencial',info:'Manter raízes', fx:{rep:+8,cap:+300}}},
+  {id:19,icon:'⚖️',title:'Novo Regulamento',bncc:10,desc:'Novo regulamento municipal afeta sua área de negócio. Adaptação necessária.',
+   a:{t:'Adaptar rápido',info:'Conformidade', fx:{cap:-600,rep:+10}},
+   b:{t:'Aguardar prazo',info:'Economizar agora', fx:{cap:+200,rep:-5}}},
+  {id:20,icon:'🤲',title:'Projeto Social',bncc:10,desc:'ONG local convida seu negócio a patrocinar programa de capacitação para jovens.',
+   a:{t:'Patrocinar',info:'Impacto social', fx:{rep:+30,cap:-500}},
+   b:{t:'Focar resultado',info:'Sem desvio', fx:{cap:+400,inn:+5}}},
+];
+
+const EVENTS = [
+  {type:'good',icon:'🌟',title:'Post Viral!',desc:'Um post sobre seu negócio viralizou nas redes sociais sergipanas.',fx:{rep:+22,cap:+800},col:'#00ff88'},
+  {type:'good',icon:'🏅',title:'Prêmio Regional',desc:'Seu negócio foi reconhecido pela prefeitura como destaque empreendedor.',fx:{rep:+18,inn:+8},col:'#ffd700'},
+  {type:'good',icon:'💰',title:'Subsídio do Estado',desc:'Programa Sergipe Empreende aprovou subsídio para seu setor.',fx:{cap:+1500},col:'#ffd700'},
+  {type:'good',icon:'📺',title:'Mídia Nacional',desc:'Programa de TV nacional quer fazer matéria sobre empreendedores sergipanos.',fx:{rep:+28,cap:+500},col:'#00ff88'},
+  {type:'good',icon:'🌴',title:'Alta Temporada',desc:'Feriados e festas aumentaram muito a demanda por seus produtos.',fx:{cap:+1200,rep:+10},col:'#ffd700'},
+  {type:'bad',icon:'🔧',title:'Equipamento Quebrou',desc:'Seu principal equipamento precisou de manutenção urgente.',fx:{cap:-900},col:'#ff4444'},
+  {type:'bad',icon:'👋',title:'Funcionário Saiu',desc:'Um membro importante da equipe recebeu proposta e saiu.',fx:{eq:-1,rep:-8},col:'#ff4444'},
+  {type:'bad',icon:'🌧️',title:'Chuvas Intensas',desc:'Chuvas do período prejudicaram operações e logística no estado.',fx:{cap:-400,rep:-5},col:'#ff4444'},
+  {type:'bad',icon:'💳',title:'Inadimplência',desc:'Um cliente importante não pagou duas faturas em atraso.',fx:{cap:-700},col:'#ff4444'},
+];
+
+/* =================== GAME STATE =================== */
+let G = {
+  screen:'intro', biz:null, month:0,
+  capital:0, rep:0, equipe:0, inovacao:0,
+  log:[], deck:[], eventPending:null, selectedBiz:null
+};
+
+let shuffledDeck = [];
+let shuffledEvents = [];
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-.5); }
+
+/* =================== SCREENS =================== */
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  G.screen = id;
+}
+
+function showIntro() { switchScreen('intro'); }
+
+function showSelect() {
+  renderBizGrid();
+  switchScreen('select');
+  G.selectedBiz = null;
+  document.getElementById('btn-start').style.opacity = '.4';
+  document.getElementById('btn-start').style.cursor = 'not-allowed';
+}
+
+function renderBizGrid() {
+  const grid = document.getElementById('biz-grid');
+  grid.innerHTML = BUSINESSES.map(b => `
+    <div class="biz-card glass" id="bc-${b.id}" onclick="selectBiz('${b.id}')" style="border-color:rgba(255,255,255,.12)">
+      <div class="biz-icon">${b.icon}</div>
+      <div class="biz-name" style="color:${b.color}">${b.name}</div>
+      <div class="biz-region">📍 ${b.region}</div>
+      <div style="font-size:9px;color:rgba(255,255,255,.45);margin:4px 0;line-height:1.4">${b.desc}</div>
+      <div class="biz-stats">
+        ${statRow('💰 Capital', b.stats.cap/4000)}
+        ${statRow('⭐ Reputação', b.stats.rep/100)}
+        ${statRow('👥 Equipe', b.stats.eq/10)}
+        ${statRow('💡 Inovação', b.stats.inn/100)}
+      </div>
+      <div class="bncc-badge" style="margin-top:8px;font-size:9px">${b.bncc}</div>
+    </div>
+  `).join('');
+}
+
+function statRow(label, pct) {
+  return `<div class="biz-stat-row"><span>${label}</span></div>
+    <div class="biz-stat-bar"><div class="biz-stat-fill" style="width:${Math.round(pct*100)}%;background:linear-gradient(90deg,#4fb3ff,#00ff88)"></div></div>`;
+}
+
+function selectBiz(id) {
+  G.selectedBiz = id;
+  document.querySelectorAll('.biz-card').forEach(c => {
+    c.classList.remove('selected');
+    c.style.borderColor = 'rgba(255,255,255,.12)';
+  });
+  const b = BUSINESSES.find(b => b.id === id);
+  const card = document.getElementById('bc-' + id);
+  card.classList.add('selected');
+  card.style.borderColor = b.color;
+  const btn = document.getElementById('btn-start');
+  btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+}
+
+function startGame() {
+  if (!G.selectedBiz) return;
+  const b = BUSINESSES.find(b => b.id === G.selectedBiz);
+  G.biz = b;
+  G.capital = b.stats.cap;
+  G.rep = b.stats.rep;
+  G.equipe = b.stats.eq;
+  G.inovacao = b.stats.inn;
+  G.month = 1;
+  G.log = [`${b.icon} ${b.name} fundada em ${b.region}!`];
+  shuffledDeck = shuffle(CARDS);
+  shuffledEvents = shuffle(EVENTS);
+  particles = [];
+  updateStats();
+  switchScreen('game');
+  maybeShowEvent();
+}
+
+/* =================== STATS UI =================== */
+function updateStats() {
+  document.getElementById('month-badge').textContent = `${G.biz?.icon||''} MÊS ${G.month} / 12 · ${G.biz?.name||''}`;
+
+  renderStatBox('sb-cap', '💰', 'Capital', `R$${G.capital.toLocaleString('pt-BR')}`, G.capital / 8000, '#ffd700');
+  renderStatBox('sb-rep', '⭐', 'Reputação', G.rep.toString(), G.rep / 100, '#fff');
+  renderStatBox('sb-eq', '👥', 'Equipe', G.equipe + ' pessoas', G.equipe / 15, '#4fb3ff');
+  renderStatBox('sb-inn', '💡', 'Inovação', G.inovacao.toString(), G.inovacao / 100, '#00ff88');
+
+  updateLog();
+}
+
+function renderStatBox(id, ico, label, val, pct, col) {
+  document.getElementById(id).innerHTML = `
+    <div class="stat-label">${ico} ${label}</div>
+    <div class="stat-value" style="color:${col}">${val}</div>
+    <div class="stat-track"><div class="stat-fill" style="width:${Math.min(100,Math.max(0,pct*100)).toFixed(1)}%;background:${col};box-shadow:0 0 8px ${col}66"></div></div>
+  `;
+}
+
+function updateLog() {
+  const bar = document.getElementById('log-bar');
+  bar.innerHTML = G.log.slice(-8).map(l => `<div class="log-item">${l}</div>`).join('');
+  bar.scrollLeft = bar.scrollWidth;
+}
+
+/* =================== EVENTS =================== */
+function maybeShowEvent() {
+  const roll = Math.random();
+  if (G.month > 1 && roll < 0.4 && shuffledEvents.length > 0) {
+    const ev = shuffledEvents.pop();
+    showEvent(ev);
+  } else {
+    showCards();
+  }
+}
+
+function showEvent(ev) {
+  G.eventPending = ev;
+  const type = ev.type === 'good' ? '✅ EVENTO POSITIVO' : '⚠️ DESAFIO';
+  document.getElementById('ev-ic').textContent = ev.icon;
+  document.getElementById('ev-type').textContent = type;
+  document.getElementById('ev-title').textContent = ev.title;
+  document.getElementById('ev-desc').textContent = ev.desc;
+  const fxStr = Object.entries(ev.fx).map(([k,v]) => `${v>0?'+':''}${v} ${{cap:'💰',rep:'⭐',eq:'👥',inn:'💡'}[k]||k}`).join('  ');
+  document.getElementById('ev-fx').innerHTML = `<span style="color:${ev.col}">${fxStr}</span>`;
+  document.getElementById('ev-fx').style.borderColor = ev.col + '44';
+  document.getElementById('ev-card').style.borderColor = ev.col + '55';
+  document.getElementById('event-overlay').classList.add('show');
+}
+
+function dismissEvent() {
+  if (!G.eventPending) return;
+  applyEffects(G.eventPending.fx, G.eventPending.type === 'good');
+  const ev = G.eventPending;
+  G.log.unshift(`${ev.icon} ${ev.title}: ${formatFx(ev.fx)}`);
+  G.eventPending = null;
+  document.getElementById('event-overlay').classList.remove('show');
+  setTimeout(showCards, 300);
+}
+
+/* =================== DECISION CARDS =================== */
+let deckPos = 0;
+
+function showCards() {
+  if (deckPos >= shuffledDeck.length) deckPos = 0;
+  const a = shuffledDeck[deckPos % shuffledDeck.length];
+  const b = shuffledDeck[(deckPos + 1) % shuffledDeck.length];
+  deckPos += 2;
+
+  const zone = document.getElementById('card-zone');
+  zone.innerHTML = [a, b].map((c, ci) => `
+    <div class="dec-card glass" id="dc-${ci}" style="animation-delay:${ci*0.12}s">
+      <div class="dec-head" style="background:linear-gradient(135deg,rgba(79,179,255,.15),rgba(0,255,136,.08))">
+        <div class="dec-icon">${c.icon}</div>
+        <div>
+          <div style="font-size:12px;font-weight:800">${c.title}</div>
+          <div style="font-size:9px;color:var(--green);opacity:.7">BNCC Comp. ${c.bncc}</div>
+        </div>
+      </div>
+      <div class="dec-desc">${c.desc}</div>
+      <div class="dec-options">
+        <div class="dec-opt" onclick="pickOption(${c.id},'a',${ci})">
+          <div class="dec-opt-text">🅐 ${c.a.t}</div>
+          <div class="dec-opt-fx">${formatFx(c.a.fx)}</div>
+        </div>
+        <div class="dec-opt" onclick="pickOption(${c.id},'b',${ci})">
+          <div class="dec-opt-text">🅑 ${c.b.t}</div>
+          <div class="dec-opt-fx">${formatFx(c.b.fx)}</div>
+        </div>
+      </div>
+      <div class="dec-bncc">📚 ${c.a.info} vs ${c.b.info}</div>
+    </div>
+  `).join('');
+  G._currentCards = [a, b];
+}
+
+function formatFx(fx) {
+  return Object.entries(fx).map(([k,v]) => `${v>0?'+':''}${v}${{cap:'💰',rep:'⭐',eq:'👥',inn:'💡'}[k]||''}`).join(' ');
+}
+
+function pickOption(cardId, opt, ci) {
+  const card = G._currentCards.find(c => c.id === cardId);
+  if (!card) return;
+  const choice = card[opt];
+
+  // Visual feedback
+  const el = document.getElementById('dc-' + ci);
+  if (el) { el.style.transform = 'scale(1.04)'; el.style.boxShadow = '0 0 32px rgba(255,215,0,.5)'; }
+
+  applyEffects(choice.fx, Object.values(choice.fx).some(v => v > 0));
+  G.log.unshift(`${card.icon} ${card.title}: ${choice.t} → ${formatFx(choice.fx)}`);
+  updateStats();
+
+  setTimeout(() => nextMonth(), 500);
+}
+
+function applyEffects(fx, isGood) {
+  if (fx.cap) G.capital = Math.max(0, G.capital + fx.cap);
+  if (fx.rep) G.rep = Math.min(100, Math.max(0, G.rep + fx.rep));
+  if (fx.eq) G.equipe = Math.min(20, Math.max(0, G.equipe + fx.eq));
+  if (fx.inn) G.inovacao = Math.min(100, Math.max(0, G.inovacao + fx.inn));
+
+  spawnParticles(isGood ? (fx.rep ? 'rep' : fx.inn ? 'inn' : fx.eq ? 'team' : 'good') : 'bad', W * 0.5, H * 0.5);
+  updateStats();
+}
+
+function nextMonth() {
+  G.month++;
+  if (G.month > 12 || G.capital <= 0) {
+    setTimeout(showResult, 400);
+    return;
+  }
+  updateStats();
+  maybeShowEvent();
+}
+
+/* =================== RESULT =================== */
+function showResult() {
+  const score = Math.round(G.capital / 100 + G.rep + G.inovacao + G.equipe * 5);
+  const success = G.capital > 0 && G.month > 12;
+
+  document.getElementById('res-title').textContent = success ? '🎉 Parabéns, Empreendedor(a)!' : '📉 Fim de Jogo';
+  document.getElementById('res-score').textContent = score.toLocaleString('pt-BR');
+
+  const grid = document.getElementById('res-grid');
+  grid.innerHTML = [
+    {ic:'💰',val:`R$ ${G.capital.toLocaleString('pt-BR')}`,lbl:'Capital Final',col:'#ffd700',bg:'rgba(255,215,0,.1)'},
+    {ic:'⭐',val:G.rep,lbl:'Reputação',col:'#fff',bg:'rgba(255,255,255,.08)'},
+    {ic:'👥',val:G.equipe + ' pessoas',lbl:'Equipe',col:'#4fb3ff',bg:'rgba(79,179,255,.1)'},
+    {ic:'💡',val:G.inovacao,lbl:'Inovação',col:'#00ff88',bg:'rgba(0,255,136,.1)'},
+  ].map((s,i) => `
+    <div class="result-stat glass" style="background:${s.bg};animation:badgeIn .5s ${i*.12}s ease both">
+      <div class="result-stat-val" style="color:${s.col}">${s.ic} ${s.val}</div>
+      <div class="result-stat-lbl">${s.lbl}</div>
+    </div>
+  `).join('');
+
+  // Badges
+  const badges = [];
+  if (G.rep >= 80) badges.push({t:'🌟 Referência Regional',c:'#ffd700'});
+  if (G.capital >= 6000) badges.push({t:'💎 Empreendedor Próspero',c:'#4fb3ff'});
+  if (G.inovacao >= 80) badges.push({t:'🚀 Inovador Sergipano',c:'#00ff88'});
+  if (G.equipe >= 8) badges.push({t:'🤝 Líder de Equipe',c:'#b44fff'});
+  if (score >= 200) badges.push({t:'🏆 Destaque BNCC',c:'#ffd700'});
+  if (success) badges.push({t:'✅ Sobreviveu 12 Meses!',c:'#00ff88'});
+
+  document.getElementById('res-badges').innerHTML = badges.map((b,i) => `
+    <div class="badge" style="color:${b.c};border-color:${b.c}44;background:${b.c}11;animation-delay:${0.4+i*.1}s">${b.t}</div>
+  `).join('');
+
+  spawnParticles('good', W/2, H/2);
+  setTimeout(() => spawnParticles('rep', W/3, H/3), 300);
+  setTimeout(() => spawnParticles('inn', W*2/3, H/3), 600);
+
+  switchScreen('result');
+}
+
+/* =================== INIT =================== */
+renderBizGrid();
+</script>
+</body>
+</html>
